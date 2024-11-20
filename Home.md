@@ -1,3 +1,4 @@
-Welcome to the javalin-xt wiki!
+## Welcome to the javalin-xt wiki!
 
-TBA
+### Table of contents:
+- [Dependency injection](Dependency-injection.md)
