@@ -1,5 +1,3 @@
-# Dependency injection
-
 Javalin Xt provides a simple and lightweight dependency injection (DI) framework that allows you to define modules and
 singletons and access them from the DI context.
 
