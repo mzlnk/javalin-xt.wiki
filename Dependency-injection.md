@@ -1,18 +1,18 @@
-Javalin Xt provides a simple and lightweight dependency injection (DI) framework that allows you to define modules and
+**javalin-xt** provides a simple and lightweight dependency injection (DI) framework that allows you to define modules and
 singletons and access them from the DI context.
 
 ## General concepts
 
 ### No reflection
 
-Dependency injection provided by Javalin Xt does not use reflection to inject components. Instead, it scans all the 
+Dependency injection provided by javalin-xt does not use reflection to inject components. Instead, it scans all the 
 necessary classes for annotations and generates the necessary code at compile time via annotation processing. Therefore,
-during application startup, Javalin Xt loads the generated classes using Service Provider Interface (SPI) mechanism that
+during application startup, javalin-xt loads the generated classes using Service Provider Interface (SPI) mechanism that
 is way faster than scanning classes using reflection.
 
 ### Enforced framework separation
 
-Javalin Xt DI by default enforces separation between business logic and framework code via the use of modules.
+javalin-xt DI by default enforces separation between business logic and framework code via the use of modules.
 Therefore, it is e.g. not possible to define components by using `@Singleton` annotation on the component class itself.
 
 ---
@@ -25,8 +25,8 @@ To add a component to the DI context, you need to define a separate class with n
 ```kotlin
 package com.example
 
-import io.javalin.di.Module
-import io.javalin.di.Singleton
+import io.javalin.xt.di.Module
+import io.javalin.xt.di.Singleton
 
 class ComponentA
 class ComponentB(val componentA: ComponentA)
@@ -46,16 +46,26 @@ class SampleModule {
 ## Accessing DI context
 
 Once you have defined your modules and singletons, you can access them via regular Javalin `app` instance using
-dedicated extension functions:
+dedicated extension field `context`. It holds all information about DI context and provides several method to manage singletons:
+
+| Method | Description |
+|--------|-------------|
+| `fun size(): Int` | Returns number of singletons registered in the context | 
+| `fun <T : Any> findInstance(type: Class<T>): T?` | Returns an instance of the specified type from the context or null if not found |
+| `fun <T : Any> findInstance(type: TypeReference<T>): T?` | Returns an instance of the specified type from the context or null if not found |
+| `fun <T : Any> getInstance(type: Class<T>): T` | Returns an instance of the specified type from the context or throw exception if not found |
+| `fun <T : Any> getInstance(type: TypeReference<T>): T` | Returns an instance of the specified type from the context or throw exception if not found |
+
+**Example:**
 
 ```kotlin
 fun main(args: Array<String>) {
     val app = Javalin.create()
-        .enableDI()
+        .xt()
         .start(8080)
 
-    val componentA = app.getInstance(ComponentA::class.java)
-    val componentB = app.getInstance(ComponentB::class.java)
+    val componentA = app.context.getInstance(ComponentA::class.java)
+    val componentB = app.context.getInstance(ComponentB::class.java)
 }
 ```
 
@@ -68,13 +78,13 @@ routes, handlers etc.). The only difference is that now you can also access your
 
 ### Injecting plain components
 
-Javalin Xt DI provides support for injecting plain components (without generic types) by:
+javalin-xt DI provides support for injecting plain components (without generic types) by:
 
 - given type
 - super type
 - interface implemented by the given component
 
-It applied to both dependency injection and accessing components from the DI context using `app.getInstance()` method.
+It applied to both dependency injection and accessing components from the DI context using JavalinContext `app.context`
 
 **Examples:**
 
@@ -115,18 +125,18 @@ class SampleModule {
 Accessing components from DI context:
 
 ```kotlin
-val componentA1 = app.getInstance(ComponentA1::class.java)
-val componentA = app.getInstance(ComponentA::class.java)
-val typeA = app.getInstance(TypeA::class.java)
+val componentA1 = app.context.getInstance(ComponentA1::class.java)
+val componentA = app.context.getInstance(ComponentA::class.java)
+val typeA = app.context.getInstance(TypeA::class.java)
 ```
 
 ### Injecting components with generic types
 
-Javalin Xt DI also provides support for injecting components with generic types. To prevent type erasure, in some cases
+javalin-xt DI also provides support for injecting components with generic types. To prevent type erasure, in some cases
 you need to use dedicated `TypeReference` object to define the generic type (similarly to how it is done in Jackson
 library).
 
-It applies to both dependency injection and accessing components from the DI context using `app.getInstance()` method.
+It applies to both dependency injection and accessing components from the DI context using JavalinContext `app.context`
 
 **Examples:**
 
@@ -153,12 +163,12 @@ class SampleModule {
 Accessing components from DI context:
 
 ```kotlin
-val componentA = app.getInstance(object : TypeReference<ComponentA<String>>() {})
+val componentA = app.context.getInstance(object : TypeReference<ComponentA<String>>() {})
 ```
 
 ### Injecting list of components of the same type
 
-Javalin Xt DI supports injection of list of all components of the same type. To do this, you need to define
+javalin-xt DI supports injection of list of all components of the same type. To do this, you need to define
 dependency/access instance from DI context using `List` type (the only collection type supported at the moment).
 
 **Examples:**
@@ -188,7 +198,7 @@ class SampleModule {
 Accessing components from DI context:
 
 ```kotlin
-val components = app.getInstance(object : TypeReference<List<ComponentA>>() {})
+val components = app.context.getInstance(object : TypeReference<List<ComponentA>>() {})
 ```
 
 **Note:**
