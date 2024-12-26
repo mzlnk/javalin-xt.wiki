@@ -74,7 +74,7 @@ fun main(args: Array<String>) {
 The `app` instance is still a regular Javalin instance, so you can use it as you would normally do (e.g. defining
 routes, handlers etc.). The only difference is that now you can also access your components from DI context.
 
-## Supported injection
+## Supported injections
 
 ### Injecting plain components
 
@@ -239,3 +239,35 @@ class SampleModule {
 
 }
 ``` 
+
+### Injecting application properties
+
+javalin-xt DI provides support for injecting application properties when defining singletons via `@Property` annotation.
+
+Supported values are the same as supported ones in application properties itself:
+- `String`
+- `Integer`
+- `Long`
+- `Float`
+- `Double`
+- `Boolean`
+- `List<String>`
+- `List<Integer>`
+- `List<Long>`
+- `List<Float>`
+- `List<Double>`
+- `List<Boolean>`
+
+**Example:**
+
+```kotlin
+@Singleton
+fun component(@Property("property1.property2") property: String): Component = Component(property)
+```
+
+It is also possible to inject application property that might not exist. To do so, define injected type as nullable:
+
+```kotlin
+@Singleton
+fun component(@Property("property1.property2") property: String?): Component = Component(property ?: "defaultValue")
+```
