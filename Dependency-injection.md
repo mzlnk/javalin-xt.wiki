@@ -271,3 +271,39 @@ It is also possible to inject application property that might not exist. To do s
 @Singleton
 fun component(@Property("property1.property2") property: String?): Component = Component(property ?: "defaultValue")
 ```
+
+
+## Conditional singletons
+
+javalin-xt provides support for defining singletons conditionally based on e.g. application property value.
+
+Currently supported conditions:
+- based on application property
+
+### Conditional on application property
+
+To define singleton to be created conditionally based on application property value, you need to provide `@Conditional.OnProperty` annotation to your singleton definition method.
+
+**Example:**
+```kotlin
+@Singleton
+@Conditional.OnProperty(property = "property1.property2", havingValue = "123")
+fun component(): Component = Component()
+```
+
+Property value provided via `havingValue` argument represents application property value string representation. It supports all application property types:
+
+| Type          | Example                       |
+|---------------|-------------------------------|
+|`String`       |`havingValue = "abc"`          |
+|`Integer`      |`havingValue = "12"`           |
+|`Long`         |`havingValue = "765"`          |
+|`Double`       |`havingValue = "12.5"`         |
+|`Float`        |`havingValue = "45.5"`         |
+|`Boolean`      |`havingValue = "true"`         |
+|`List<String>` |`havingValue = "[abc, def]"`   |
+|`List<Integer>`|`havingValue = "[12, 34]"`     |
+|`List<Long>`   |`havingValue = "[12, 34]"`     |
+|`List<Double>` |`havingValue = "[12.5, 34.5]"` |
+|`List<Float>`  |`havingValue = "[12.5, 34.5]"` |
+|`List<Boolean>`|`havingValue = "[true, false]"`|
