@@ -63,7 +63,8 @@ fun main(args: Array<String>) {
     val app = Javalin.create { config ->
             config.enableIoC()
         }
-        .start(8080)
+        
+    app.start(8080)
 
     val componentA = app.context.getInstance(ComponentA::class.java)
     val componentB = app.context.getInstance(ComponentB::class.java)
