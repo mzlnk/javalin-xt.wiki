@@ -2,20 +2,13 @@
 
 ## Enabling application properties
 
-Application properties are enabled by default when using **javalin-xt** via `app.xt()` method. However, if you want to disable them for your project, you can do that by configuring `properties.enabled` flag:
+Application properties can be enabled via `JavalinConfig.enableApplicationProperties()` method.
 
 ```kotlin
-val app = Javalin.create()
-  // ...
-  .xt {
-    properties {
-      enabled = false
-    }
-  }
-  // ...
+val app = Javalin.create { config ->
+    config.enableApplicationProperties()
+}
 ```
-
-If you leave application properties feature enabled, they will be loaded from YAML file during application startup.
 
 ## Accessing application properties
 
@@ -90,22 +83,19 @@ The following tables presents matrix of possible conversions between properties 
 
 ## Profiles
 
-**javalin-xt** application properties feature provides support for speciyfing `profile` to read properties from different YAML file related to given profile.
+**javalin-xt** application properties feature provides support for specifying `profile` to read properties from different YAML file related to given profile.
 
 If profile is specified, the application properties are retrieved from `application-<profile>.yml` first and if not found, there is a fallback to `application.yml`.
 
 ### Specifying profile
 
-To specify a profile, you need to provide it in `xt` configuration on application startup:
+To specify a profile, you need to provide it within application properties config:
 ```kotlin
-val app = Javalin.create()
-  // ...
-  .xt {
-    properties {
-      profile = "<your_profile>"
+val app = Javalin.create { config ->
+    config.enableApplicationProperties { propertiesConfig ->
+        propertiesConfig.profile = "dev"
     }
-  }
-  // ...
+}
 ```
 
 ## Environment variables
@@ -116,4 +106,13 @@ If you want to declare property value to be retrieved from environment variable,
 ```yaml
 property1:
   property2: ${PROPERTY_2_VALUE}
+```
+
+You can also disable resolving environment variable feature by providing additional flag with application properties config:
+```kotlin
+val app = Javalin.create { config ->
+    config.enableApplicationProperties { propertiesConfig ->
+        propertiesConfig.resolveEnvironmentVariables = false
+    }
+}
 ```
