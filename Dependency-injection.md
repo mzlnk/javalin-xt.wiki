@@ -60,8 +60,9 @@ dedicated extension field `context`. It holds all information about DI context a
 
 ```kotlin
 fun main(args: Array<String>) {
-    val app = Javalin.create()
-        .xt()
+    val app = Javalin.create { config ->
+            config.enableIoC()
+        }
         .start(8080)
 
     val componentA = app.context.getInstance(ComponentA::class.java)
