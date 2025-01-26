@@ -130,6 +130,17 @@ fun handleGet(@Header("header1") header1: String?) {
 }
 ```
 
+### Request body
+
+In order to inject body from incoming HTTP request, define in endpoint handler method additional parameter annotated with `@Body` annotation with proper type. Currently, there is only `String` type supported which injects the body in string format.
+
+```kotlin
+@Post
+fun handlePost(@Body body: String) {
+    // ...
+}
+```
+
 ### Javalin HTTP context
 
 There is also possiblity to inject original native Javalin `Context` into the endpoint handler in order to e.g. return a response body. To do so, just add `Context` method parameter.
