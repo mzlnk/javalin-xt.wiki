@@ -25,8 +25,8 @@ To add a component to the DI context, you need to define a separate class with n
 ```kotlin
 package com.example
 
-import io.javalin.xt.di.Module
-import io.javalin.xt.di.Singleton
+import io.javalin.xt.context.Module
+import io.javalin.xt.context.Singleton
 
 class ComponentA
 class ComponentB(val componentA: ComponentA)
